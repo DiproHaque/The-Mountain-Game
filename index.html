@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journey to the Mountain - A Gorillaz Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --saffron: #FF9933;
+            --white: #FFFFFF;
+            --green: #138808;
+            --navy: #000080;
+            --gold: #DAA520;
+            --mountain-purple: #4A148C;
+            --sky-gradient: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background: var(--sky-gradient);
+            color: var(--white);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated stars background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* Container */
+        .game-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Title screen */
+        .title-screen {
+            text-align: center;
+            padding: 100px 20px;
+            animation: fadeIn 2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .game-title {
+            font-family: 'Cinzel', serif;
+            font-size: 5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--saffron), var(--gold), var(--white));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            text-shadow: var(--text-shadow);
+            letter-spacing: 8px;
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 153, 51, 0.6)); }
+            50% { filter: drop-shadow(0 0 40px rgba(218, 165, 32, 0.9)); }
+        }
+
+        .subtitle {
+            font-size: 1.8rem;
+            color: var(--gold);
+            margin-bottom: 40px;
+            font-style: italic;
+            text-shadow: var(--text-shadow);
+        }
+
+        .devanagari {
+            font-size: 3rem;
+            margin: 30px 0;
+            color: var(--saffron);
+            text-shadow: 0 0 30px rgba(255, 153, 51, 0.8);
+        }
+
+        .intro-text {
+            max-width: 700px;
+            margin: 0 auto 50px;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: var(--text-shadow);
+        }
+
+        .start-button {
+            font-family: 'Cinzel', serif;
+            background: linear-gradient(135deg, var(--saffron), var(--gold));
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            box-shadow: 0 10px 40px rgba(255, 153, 51, 0.5);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .start-button:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .start-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 60px rgba(255, 153, 51, 0.8);
+        }
+
+        .start-button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Game screen */
+        .game-screen {
+            display: none;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        /* Journey progress */
+        .journey-progress {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 30px rgba(218, 165, 32, 0.3);
+        }
+
+        .progress-header {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            color: var(--saffron);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.1);
+            height: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--saffron), var(--gold));
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 20px rgba(255, 153, 51, 0.6);
+        }
+
+        .chapter-info {
+            text-align: center;
+            color: var(--gold);
+            font-size: 0.9rem;
+        }
+
+        /* Story section */
+        .story-section {
+            background: linear-gradient(135deg, rgba(74, 20, 140, 0.3), rgba(0, 0, 0, 0.6));
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 3px solid var(--mountain-purple);
+            box-shadow: 0 0 50px rgba(74, 20, 140, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .chapter-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: var(--saffron);
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(255, 153, 51, 0.8);
+        }
+
+        .song-reference {
+            font-size: 1.1rem;
+            color: var(--gold);
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .story-text {
+            font-size: 1.2rem;
+            line-height: 2;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 30px;
+            text-shadow: var(--text-shadow);
+        }
+
+        .story-text.highlight {
+            color: var(--saffron);
+            font-weight: 600;
+        }
+
+        /* Spirit encounter */
+        .spirit-encounter {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid var(--gold);
+            animation: spiritAppear 1s ease-out;
+        }
+
+        @keyframes spiritAppear {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .spirit-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .spirit-dialogue {
+            font-style: italic;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Choices */
+        .choices-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .choice-button {
+            background: linear-gradient(135deg, rgba(74, 20, 140, 0.6), rgba(0, 0, 0, 0.8));
+            border: 2px solid var(--mountain-purple);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: 'Lora', serif;
+            line-height: 1.6;
+        }
+
+        .choice-button:hover {
+            transform: translateY(-5px);
+            border-color: var(--saffron);
+            box-shadow: 0 10px 40px rgba(255, 153, 51, 0.4);
+            background: linear-gradient(135deg, rgba(255, 153, 51, 0.4), rgba(74, 20, 140, 0.6));
+        }
+
+        .choice-button::before {
+            content: '→ ';
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* Visual scene */
+        .visual-scene {
+            position: relative;
+            height: 400px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), transparent);
+            border-radius: 20px;
+            margin: 30px 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mountain-visual {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .mountain-peak {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 200px solid transparent;
+            border-right: 200px solid transparent;
+            border-bottom: 350px solid rgba(74, 20, 140, 0.6);
+            filter: drop-shadow(0 0 40px rgba(218, 165, 32, 0.5));
+            animation: mountainRise 2s ease-out;
+        }
+
+        @keyframes mountainRise {
+            from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        .sun-moon {
+            position: absolute;
+            top: 50px;
+            right: 100px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--saffron), var(--gold));
+            box-shadow: 0 0 60px rgba(255, 153, 51, 0.8);
+            animation: celestialGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes celestialGlow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(255, 153, 51, 0.8); }
+            50% { transform: scale(1.1); box-shadow: 0 0 100px rgba(218, 165, 32, 1); }
+        }
+
+        /* Memory collected */
+        .memory-collected {
+            background: linear-gradient(135deg, rgba(255, 153, 51, 0.2), rgba(218, 165, 32, 0.2));
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid var(--gold);
+            text-align: center;
+            animation: memoryGlow 1s ease-out;
+        }
+
+        @keyframes memoryGlow {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .memory-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .memory-text {
+            font-style: italic;
+            color: var(--gold);
+        }
+
+        /* Stats panel */
+        .stats-panel {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 2px solid var(--mountain-purple);
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gold);
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--saffron);
+        }
+
+        /* Ending screen */
+        .ending-screen {
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeIn 2s ease-out;
+        }
+
+        .ending-title {
+            font-family: 'Cinzel', serif;
+            font-size: 3.5rem;
+            color: var(--saffron);
+            margin-bottom: 30px;
+            text-shadow: 0 0 30px rgba(255, 153, 51, 0.8);
+        }
+
+        .ending-text {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            font-size: 1.3rem;
+            line-height: 2;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gold);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--saffron);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-shadow: 0 0 10px rgba(255, 153, 51, 0.8);
+        }
+
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 3rem;
+            }
+
+            .story-section {
+                padding: 25px;
+            }
+
+            .choices-container {
+                grid-template-columns: 1fr;
+            }
+
+            .visual-scene {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated stars -->
+    <div class="stars" id="starsContainer"></div>
+
+    <div class="game-container">
+        <!-- Title Screen -->
+        <div class="title-screen" id="titleScreen">
+            <h1 class="game-title">JOURNEY TO THE MOUNTAIN</h1>
+            <div class="devanagari">पर्वत</div>
+            <p class="subtitle">A Spiritual Odyssey Inspired by Gorillaz</p>
+            
+            <div class="intro-text">
+                <p>You have crossed the threshold between life and death.</p>
+                <p>Before you rises The Mountain, a sacred path through the afterlife.</p>
+                <p>Along your journey, you will encounter the spirits of those who came before—musicians, artists, souls seeking moksha.</p>
+                <p>Each choice shapes your journey. Each memory brings you closer to transcendence.</p>
+            </div>
+
+            <button class="start-button" onclick="startJourney()">
+                <span>BEGIN YOUR JOURNEY</span>
+            </button>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="game-screen" id="gameScreen">
+            <!-- Progress -->
+            <div class="journey-progress">
+                <div class="progress-header">Your Journey to Moksha</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="chapter-info" id="chapterInfo">Chapter 1 of 5</div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-panel">
+                <div class="stat-item">
+                    <div class="stat-label">Memories Collected</div>
+                    <div class="stat-value" id="memoriesCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Wisdom Gained</div>
+                    <div class="stat-value" id="wisdomCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Spirits Met</div>
+                    <div class="stat-value" id="spiritsCount">0</div>
+                </div>
+            </div>
+
+            <!-- Visual Scene -->
+            <div class="visual-scene">
+                <div class="mountain-visual">
+                    <div class="mountain-peak"></div>
+                    <div class="sun-moon"></div>
+                </div>
+            </div>
+
+            <!-- Story Content -->
+            <div class="story-section" id="storyContent">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+
+        <footer>
+            Inspired by Gorillaz - The Mountain (पर्वत) | Created by <a href="#">Nightwing</a>
+        </footer>
+    </div>
+
+    <script>
+        // Generate stars
+        function createStars() {
+            const container = document.getElementById('starsContainer');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                container.appendChild(star);
+            }
+        }
+
+        createStars();
+
+        // Game state
+        let gameState = {
+            currentChapter: 0,
+            memories: 0,
+            wisdom: 0,
+            spiritsMet: 0,
+            choices: []
+        };
+
+        // Story chapters based on The Mountain album
+        const chapters = [
+            {
+                title: "The Mountain",
+                song: "♫ The Mountain (feat. Dennis Hopper)",
+                text: "You stand at the base of an immense mountain, its peak lost in clouds of stardust. The air hums with ancient energy. A spectral figure materializes before you—a man in a weathered hat, his eyes carrying the weight of countless stories.",
+                spirit: {
+                    name: "Dennis Hopper - The Narrator",
+                    dialogue: "Welcome, traveler. This mountain has stood since before memory, before time itself. I once told tales of fire coming from monkey heads. Now I guide souls like you through the mist. The question is not whether you'll climb, but what you'll become on the way up."
+                },
+                choices: [
+                    { text: "Ask about the path ahead", wisdom: 1, memory: 0, next: 1 },
+                    { text: "Request his blessing for the journey", wisdom: 0, memory: 1, next: 1 },
+                    { text: "Begin climbing in silence, absorbing the atmosphere", wisdom: 1, memory: 1, next: 1 }
+                ]
+            },
+            {
+                title: "The Shadowy Light",
+                song: "♫ The Shadowy Light (feat. Asha Bhosle)",
+                text: "As you ascend, you reach the banks of an ethereal river. The water glows with bioluminescent patterns. A haunting voice drifts across the current, singing in Hindi. An elegant figure appears—a legendary voice from another era.",
+                spirit: {
+                    name: "Asha Bhosle - The Ferryman's Voice",
+                    dialogue: "Chal mere raahi, gehra hain paani, mujhe jaana hain uss paar... Come, my traveler, the water runs deep. I must reach the other shore. This river is life itself—your birth, your struggles, your music, your love. The boatman is your purpose, guiding you across. What will you become when you reach moksha?"
+                },
+                choices: [
+                    { text: "Step into the water and let the current guide you", wisdom: 2, memory: 0, next: 2 },
+                    { text: "Listen to her song and meditate on its meaning", wisdom: 0, memory: 2, next: 2 },
+                    { text: "Ask about her journey and what awaits on the other shore", wisdom: 1, memory: 1, next: 2 }
+                ]
+            },
+            {
+                title: "The Manifesto",
+                song: "♫ The Manifesto (feat. Proof & Trueno)",
+                text: "Higher still, you enter a grove where sound itself bends and warps. Two spirits manifest—one from Detroit's underground, another from Buenos Aires streets. They're creating something new, defying death itself through rhythm and rhyme.",
+                spirit: {
+                    name: "Proof & Trueno - The Eternal MCs",
+                    dialogue: "Yo, check it—we called spirits back before Gorillaz made it official. Death ain't the end when your words live forever, when your truth echoes through dimensions. We spit manifesto, not eulogy. The question ain't if you'll be remembered—it's what fire you leave behind."
+                },
+                choices: [
+                    { text: "Share your own truth, adding your voice to theirs", wisdom: 2, memory: 1, next: 3 },
+                    { text: "Absorb their energy, letting it fuel your climb", wisdom: 1, memory: 2, next: 3 },
+                    { text: "Ask them to teach you their art of immortality", wisdom: 3, memory: 0, next: 3 }
+                ]
+            },
+            {
+                title: "Damascus",
+                song: "♫ Damascus (feat. Omar Souleyman & Yasiin Bey)",
+                text: "The mountain opens into an ancient plaza. The architecture shifts between Damascus's golden age and something beyond time. Dance and prayer merge into one sacred movement. Two voices—one electronic dabke, one philosophical flow—call out to you.",
+                spirit: {
+                    name: "Omar Souleyman & Yasiin Bey - The Bridge Builders",
+                    dialogue: "We connect worlds that others say can't touch. Syrian keyboards meet Brooklyn consciousness. Fresh arrivals, ancient departures—it's all the same cycle. You think you're climbing up? Maybe you're also digging deep. Every summit is also a foundation."
+                },
+                choices: [
+                    { text: "Dance with them, merging movement and meditation", wisdom: 1, memory: 3, next: 4 },
+                    { text: "Contemplate the connections between all souls", wisdom: 3, memory: 1, next: 4 },
+                    { text: "Ask about the pain of leaving one's homeland", wisdom: 2, memory: 2, next: 4 }
+                ]
+            },
+            {
+                title: "The Peak - Moksha",
+                song: "♫ The Mountain Reprise",
+                text: "You reach the summit. The mountain dissolves into pure light. All the spirits you've met—all the memories you've collected—swirl around you like stardust. You understand now: The mountain was never about reaching the top. It was about what you learned, who you met, what you became.",
+                spirit: {
+                    name: "Your Own Spirit - The Transformed",
+                    dialogue: "Look at who you've become. Every choice, every conversation, every step shaped you. The musicians showed you that death is just a transition. Your memories are the bridge. Your wisdom is the path. And now... you're ready to become part of the eternal song."
+                },
+                choices: [
+                    { text: "Merge with the mountain, becoming guidance for future souls", ending: "guide" },
+                    { text: "Descend to help others begin their journey", ending: "helper" },
+                    { text: "Rest in moksha, at peace with all that was and will be", ending: "peace" }
+                ]
+            }
+        ];
+
+        const endings = {
+            guide: {
+                title: "The Eternal Guide",
+                text: "You have chosen to remain, a beacon for those who will follow. Your voice joins the chorus of spirits—Dennis, Asha, Proof, Omar, and countless others. When lost souls arrive at the mountain's base, they will hear you singing, guiding, illuminating the path. Your journey continues, not as a traveler, but as light itself."
+            },
+            helper: {
+                title: "The Compassionate Return",
+                text: "Understanding that the journey never truly ends, you descend the mountain to guide others. You become a ferryman of souls, sharing the wisdom you've gained. Each person you help is a ripple across the river of existence. The mountain will always be there, but now you've chosen to help others find their way to it."
+            },
+            peace: {
+                title: "Moksha Achieved",
+                text: "You release all attachment, all identity, all separation. You are the mountain. You are the river. You are the music and the silence between notes. The spirits smile as you dissolve into perfect peace—not an ending, but a becoming. All that was, all that is, all that will be, unified in eternal now."
+            }
+        };
+
+        function startJourney() {
+            document.getElementById('titleScreen').style.display = 'none';
+            document.getElementById('gameScreen').classList.add('active');
+            loadChapter(0);
+        }
+
+        function loadChapter(chapterIndex) {
+            const chapter = chapters[chapterIndex];
+            gameState.currentChapter = chapterIndex;
+
+            // Update progress
+            const progress = ((chapterIndex) / (chapters.length - 1)) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('chapterInfo').textContent = `Chapter ${chapterIndex + 1} of ${chapters.length}`;
+
+            // Build story content
+            let content = `
+                <h2 class="chapter-title">${chapter.title}</h2>
+                <div class="song-reference">${chapter.song}</div>
+                <p class="story-text">${chapter.text}</p>
+            `;
+
+            if (chapter.spirit) {
+                gameState.spiritsMet++;
+                document.getElementById('spiritsCount').textContent = gameState.spiritsMet;
+                
+                content += `
+                    <div class="spirit-encounter">
+                        <div class="spirit-name">${chapter.spirit.name}</div>
+                        <div class="spirit-dialogue">"${chapter.spirit.dialogue}"</div>
+                    </div>
+                `;
+            }
+
+            content += '<div class="choices-container">';
+            chapter.choices.forEach((choice, index) => {
+                content += `
+                    <button class="choice-button" onclick="makeChoice(${chapterIndex}, ${index})">
+                        ${choice.text}
+                    </button>
+                `;
+            });
+            content += '</div>';
+
+            document.getElementById('storyContent').innerHTML = content;
+            document.getElementById('storyContent').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function makeChoice(chapterIndex, choiceIndex) {
+            const choice = chapters[chapterIndex].choices[choiceIndex];
+            gameState.choices.push(choice.text);
+
+            // Update stats
+            if (choice.wisdom) {
+                gameState.wisdom += choice.wisdom;
+                document.getElementById('wisdomCount').textContent = gameState.wisdom;
+            }
+            if (choice.memory) {
+                gameState.memories += choice.memory;
+                document.getElementById('memoriesCount').textContent = gameState.memories;
+            }
+
+            // Show memory collected feedback
+            if (choice.memory > 0) {
+                const memoryDiv = document.createElement('div');
+                memoryDiv.className = 'memory-collected';
+                memoryDiv.innerHTML = `
+                    <div class="memory-icon">✨</div>
+                    <div class="memory-text">Memory collected: "${choice.text}"</div>
+                `;
+                document.getElementById('storyContent').appendChild(memoryDiv);
+            }
+
+            // Proceed to next chapter or ending
+            setTimeout(() => {
+                if (choice.ending) {
+                    showEnding(choice.ending);
+                } else if (choice.next !== undefined) {
+                    loadChapter(choice.next);
+                }
+            }, 2000);
+        }
+
+        function showEnding(endingType) {
+            const ending = endings[endingType];
+            
+            const content = `
+                <div class="ending-screen">
+                    <h2 class="ending-title">${ending.title}</h2>
+                    <p class="ending-text">${ending.text}</p>
+                    
+                    <div class="stats-panel">
+                        <div class="stat-item">
+                            <div class="stat-label">Final Memories</div>
+                            <div class="stat-value">${gameState.memories}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Wisdom Gained</div>
+                            <div class="stat-value">${gameState.wisdom}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Spirits Encountered</div>
+                            <div class="stat-value">${gameState.spiritsMet}</div>
+                        </div>
+                    </div>
+
+                    <p class="ending-text" style="margin-top: 40px; font-style: italic; color: var(--gold);">
+                        Thank you for experiencing The Mountain.<br>
+                        May your journey continue, in this life and beyond.
+                    </p>
+
+                    <button class="start-button" onclick="location.reload()" style="margin-top: 40px;">
+                        <span>Journey Again</span>
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('storyContent').innerHTML = content;
+            document.getElementById('storyContent').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
